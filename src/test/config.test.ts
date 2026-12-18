@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
@@ -43,6 +43,37 @@ test("save() writes ~/.myges and load() reads it back", async () => {
     access_token: "token",
     token_type: "bearer",
   });
+});
+
+// Windows has no owner/group/other permission bits.
+const posix = process.platform !== "win32";
+
+async function mode() {
+  return (await stat(configPath)).mode & 0o777;
+}
+
+test("save() makes ~/.myges readable by its owner only", { skip: !posix }, async () => {
+  await rm(configPath, { force: true });
+
+  await configurator.save({ access_token: "token" });
+
+  assert.equal(await mode(), 0o600);
+});
+
+test("save() tightens the permissions of an existing config", { skip: !posix }, async () => {
+  await chmod(configPath, 0o644);
+
+  await configurator.save({ access_token: "token" });
+
+  assert.equal(await mode(), 0o600);
+});
+
+test("erase() tightens the permissions of an existing config", { skip: !posix }, async () => {
+  await chmod(configPath, 0o644);
+
+  await configurator.erase();
+
+  assert.equal(await mode(), 0o600);
 });
 
 test("erase() empties the config", async () => {
