@@ -97,6 +97,39 @@ test("network errors keep their cause in the message", async () => {
   });
 });
 
+test("a URL without a leading slash is a path on api.kordis.fr", async () => {
+  mockFetch(() => Response.json({ result: 1 }));
+
+  await api.request("GET", ".evil.example/x");
+  await api.request("GET", "@evil.example/x");
+  await api.request("GET", "me/years");
+
+  assert.deepEqual(
+    calls.map(({ url }) => url),
+    [
+      "https://api.kordis.fr/.evil.example/x",
+      "https://api.kordis.fr/@evil.example/x",
+      "https://api.kordis.fr/me/years",
+    ],
+  );
+});
+
+test("the token is never sent to another host", async () => {
+  mockFetch(() => Response.json({ result: 1 }));
+
+  for (const url of [
+    "//evil.example/x",
+    "\\\\evil.example/x",
+    "https://evil.example/x",
+    "https://api.kordis.fr.evil.example/x",
+    "http://api.kordis.fr/me/years",
+  ]) {
+    await assert.rejects(api.request("GET", url), /only be sent to https:\/\/api\.kordis\.fr/, url);
+  }
+
+  assert.deepEqual(calls, []);
+});
+
 test("generateAccessToken reads the token from the redirect", async () => {
   mockFetch(
     () =>

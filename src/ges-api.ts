@@ -48,6 +48,22 @@ function withCause(e: unknown) {
   return new Error(`${e.message}: ${e.cause.message}`, { cause: e });
 }
 
+const API_ORIGIN = "https://api.kordis.fr";
+
+/**
+ * Resolves a path against the API. The access token is sent with every
+ * request: refuse any URL that would send it to another host.
+ */
+function apiUrl(url: string) {
+  const target = new URL(url, `${API_ORIGIN}/`);
+
+  if (target.origin !== API_ORIGIN) {
+    throw new Error(`Invalid URL "${url}": requests can only be sent to ${API_ORIGIN}`);
+  }
+
+  return target;
+}
+
 async function readBody(response: Response): Promise<unknown> {
   const text = await response.text();
 
@@ -206,10 +222,12 @@ export class GesAPI {
       }
     }
 
+    const target = apiUrl(url);
+
     let response: Response;
 
     try {
-      response = await fetch(`https://api.kordis.fr${url}`, {
+      response = await fetch(target, {
         method: method.toUpperCase(),
         headers,
         body,
