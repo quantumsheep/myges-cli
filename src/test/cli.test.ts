@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
@@ -55,6 +55,30 @@ test("an unknown command shows the help instead of failing", async () => {
   const { stdout } = await myges("nosuch");
 
   assert.match(stdout, /Usage: /);
+});
+
+test("a failing command exits with a non-zero code", async () => {
+  // Logged in, so that the command reaches its own error (no network involved).
+  await writeFile(
+    path.join(home, ".myges"),
+    JSON.stringify({
+      username: "student",
+      access_token: "token",
+      token_type: "bearer",
+      expires: Date.now() + 60_000,
+    }),
+  );
+
+  try {
+    await assert.rejects(myges("agenda", "notaweek"), (e: unknown) => {
+      const { code, stderr } = e as { code: number; stderr: string };
+      assert.equal(code, 1);
+      assert.match(stderr, /Invalid week/);
+      return true;
+    });
+  } finally {
+    await rm(path.join(home, ".myges"), { force: true });
+  }
 });
 
 test("contribute prints the useful links", async () => {

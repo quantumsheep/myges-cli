@@ -1,6 +1,6 @@
 import type { Command } from "commander";
 import type { GlobalCommandOptions } from "@/commands-base.js";
-import { errorHandler, printError } from "@/commands-base.js";
+import { errorHandler, fail } from "@/commands-base.js";
 import * as configurator from "@/config.js";
 
 export function register(program: Command) {
@@ -22,6 +22,6 @@ async function action(options: CommandOptions) {
 
     console.log("Successfully logged in!");
   } catch (e) {
-    printError(e, options.debug);
+    fail(e, options.debug);
   }
 }

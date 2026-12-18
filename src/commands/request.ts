@@ -2,7 +2,7 @@ import type { Command } from "commander";
 import * as configurator from "@/config.js";
 import * as display from "@/display.js";
 import type { GlobalCommandOptions } from "@/commands-base.js";
-import { errorHandler, printError } from "@/commands-base.js";
+import { errorHandler, fail } from "@/commands-base.js";
 import { GesAPI } from "@/ges-api.js";
 
 export function register(program: Command) {
@@ -42,6 +42,6 @@ async function action(method: string, url: string, options: CommandOptions) {
       console.log(result);
     }
   } catch (e) {
-    printError(e, options.debug);
+    fail(e, options.debug);
   }
 }

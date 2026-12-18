@@ -2,7 +2,7 @@ import type { Command } from "commander";
 import { addDays, subDays } from "date-fns";
 import inquirer from "inquirer";
 import type { GlobalCommandOptions } from "@/commands-base.js";
-import { errorHandler, printError } from "@/commands-base.js";
+import { errorHandler, fail } from "@/commands-base.js";
 import * as configurator from "@/config.js";
 import {
   agendaRange,
@@ -114,6 +114,6 @@ async function action(week: string | undefined, options: CommandOptions) {
       display.multiple(trimesters);
     }
   } catch (e) {
-    printError(e, options.debug);
+    fail(e, options.debug);
   }
 }
