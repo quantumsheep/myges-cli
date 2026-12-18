@@ -94,8 +94,8 @@ export class GesAPI {
           redirect: "manual",
         },
       );
-    } catch {
-      throw new Error("Bad password");
+    } catch (e) {
+      throw withCause(e);
     }
 
     if (response.ok) {

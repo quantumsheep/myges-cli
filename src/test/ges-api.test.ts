@@ -130,13 +130,21 @@ test("generateAccessToken fails without a redirect", async () => {
   mockFetch(() => new Response("Unauthorized", { status: 401 }));
   await assert.rejects(GesAPI.generateAccessToken("u", "p"), /Bad password/);
 
-  mockFetch(() => {
-    throw new TypeError("fetch failed");
-  });
-  await assert.rejects(GesAPI.generateAccessToken("u", "p"), /Bad password/);
-
   mockFetch(() => new Response("ok"));
   assert.equal(await GesAPI.generateAccessToken("u", "p"), null);
+});
+
+test("generateAccessToken reports network errors as such", async () => {
+  const cause = new Error("getaddrinfo ENOTFOUND authentication.kordis.fr");
+  mockFetch(() => {
+    throw new TypeError("fetch failed", { cause });
+  });
+
+  await assert.rejects(GesAPI.generateAccessToken("u", "p"), (e: unknown) => {
+    assert.ok(e instanceof Error);
+    assert.equal(e.message, "fetch failed: getaddrinfo ENOTFOUND authentication.kordis.fr");
+    return true;
+  });
 });
 
 test("Node's fetch exposes the Location header with redirect: 'manual'", async () => {

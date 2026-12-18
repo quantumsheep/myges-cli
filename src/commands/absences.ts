@@ -2,7 +2,7 @@ import type { Command } from "commander";
 import inquirer from "inquirer";
 import { formatDateTime } from "@/dates.js";
 import type { GlobalCommandOptions } from "@/commands-base.js";
-import { errorHandler, printError } from "@/commands-base.js";
+import { errorHandler, fail } from "@/commands-base.js";
 import * as configurator from "@/config.js";
 import * as display from "@/display.js";
 import { GesAPI } from "@/ges-api.js";
@@ -55,6 +55,6 @@ async function action(year: string | undefined, options: CommandOptions) {
       );
     }
   } catch (e) {
-    printError(e, options.debug);
+    fail(e, options.debug);
   }
 }
