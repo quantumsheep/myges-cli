@@ -79,8 +79,13 @@ export async function prompt_google_calendar_id(): Promise<string> {
   return calendar_id;
 }
 
+/**
+ * The config holds the access tokens: keep it readable by its owner only.
+ * The mode given to writeFile only applies to a new file, hence the chmod.
+ */
 export async function save(config: Config) {
-  await fs.writeFile(config_path, JSON.stringify(config));
+  await fs.writeFile(config_path, JSON.stringify(config), { mode: 0o600 });
+  await fs.chmod(config_path, 0o600);
 }
 
 function must_be_logged() {
@@ -208,5 +213,5 @@ export async function loadGoogleCalendarId(): Promise<string | null> {
 }
 
 export async function erase() {
-  await fs.writeFile(config_path, JSON.stringify({}));
+  await save({});
 }
